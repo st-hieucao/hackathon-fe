@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 
 import { ProductForm } from '@/components/forms/ProductForm';
+import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import type { CreateProduct } from '@/lib/types/api';
 
 import { createProductAction } from '../actions';
@@ -37,13 +38,15 @@ export default function CreateProductPage() {
   };
 
   return (
-    <div className="container mx-auto py-8">
-      <ProductForm
-        mode="create"
-        onSubmit={handleSubmit}
-        onCancel={handleCancel}
-        loading={loading}
-      />
-    </div>
+    <ProtectedRoute>
+      <div className="container mx-auto py-8">
+        <ProductForm
+          mode="create"
+          onSubmit={handleSubmit}
+          onCancel={handleCancel}
+          loading={loading}
+        />
+      </div>
+    </ProtectedRoute>
   );
 }

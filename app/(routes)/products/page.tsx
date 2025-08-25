@@ -20,6 +20,8 @@ import { DataTable, Column } from '@/components/tables/DataTable';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorState } from '@/components/common/ErrorState';
+import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
+import { AuthButton } from '@/components/auth/AuthButton';
 import { productsApi } from '@/lib/api';
 import { mapProducts } from '@/lib/mapper';
 import type { Product, ProductFilters, ApiError } from '@/lib/types/api';
@@ -177,93 +179,100 @@ export default function ProductsPage() {
 
   if (error) {
     return (
-      <div className="container mx-auto py-8">
-        <ErrorState message={error} onRetry={fetchProducts} />
-      </div>
+      <ProtectedRoute>
+        <div className="container mx-auto py-8">
+          <ErrorState message={error} onRetry={fetchProducts} />
+        </div>
+      </ProtectedRoute>
     );
   }
 
   return (
-    <div className="container mx-auto py-8 space-y-6">
-      {/* Header */}
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Products</h1>
-          <p className="text-muted-foreground">Manage your product inventory</p>
-        </div>
-        <Button asChild>
-          <Link href="/products/new">
-            <Plus className="h-4 w-4 mr-2" />
-            Create Product
-          </Link>
-        </Button>
-      </div>
-
-      {/* Filters */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Filters</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex gap-4 flex-wrap">
-            <div className="flex-1 min-w-[200px]">
-              <div className="relative">
-                <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Search products..."
-                  value={filters.search || ''}
-                  onChange={e => handleSearch(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
-            </div>
-            <Select value={filters.category || 'All'} onValueChange={handleCategoryFilter}>
-              <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="Category" />
-              </SelectTrigger>
-              <SelectContent>
-                {categories.map(category => (
-                  <SelectItem key={category} value={category}>
-                    {category}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+    <ProtectedRoute>
+      <div className="container mx-auto py-8 space-y-6">
+        {/* Header */}
+        <div className="flex justify-between items-center">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">Products</h1>
+            <p className="text-muted-foreground">Manage your product inventory</p>
           </div>
-        </CardContent>
-      </Card>
+          <div className="flex items-center gap-4">
+            <AuthButton />
+            <Button asChild>
+              <Link href="/products/new">
+                <Plus className="h-4 w-4 mr-2" />
+                Create Product
+              </Link>
+            </Button>
+          </div>
+        </div>
 
-      {/* Products Table */}
-      <Card>
-        <CardContent className="p-0">
-          <DataTable
-            columns={columns}
-            data={products}
-            loading={loading}
-            emptyState={
-              <EmptyState
-                title="No products found"
-                description="Get started by creating your first product."
-                actionLabel="Create Product"
-                onAction={() => router.push('/products/new')}
-              />
-            }
-          />
-        </CardContent>
-      </Card>
+        {/* Filters */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Filters</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex gap-4 flex-wrap">
+              <div className="flex-1 min-w-[200px]">
+                <div className="relative">
+                  <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    placeholder="Search products..."
+                    value={filters.search || ''}
+                    onChange={e => handleSearch(e.target.value)}
+                    className="pl-10"
+                  />
+                </div>
+              </div>
+              <Select value={filters.category || 'All'} onValueChange={handleCategoryFilter}>
+                <SelectTrigger className="w-[180px]">
+                  <SelectValue placeholder="Category" />
+                </SelectTrigger>
+                <SelectContent>
+                  {categories.map(category => (
+                    <SelectItem key={category} value={category}>
+                      {category}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </CardContent>
+        </Card>
 
-      {/* Delete Confirmation Dialog */}
-      <ConfirmDialog
-        isOpen={deleteDialog.isOpen}
-        onClose={() => setDeleteDialog({ isOpen: false, productId: '', productName: '' })}
-        onConfirm={handleDeleteConfirm}
-        title="Delete Product"
-        description={`Are you sure you want to delete "${deleteDialog.productName}"? This action cannot be undone.`}
-        confirmText="Delete"
-        cancelText="Cancel"
-        variant="destructive"
-        loading={deleteLoading}
-      />
-    </div>
+        {/* Products Table */}
+        <Card>
+          <CardContent className="p-0">
+            <DataTable
+              columns={columns}
+              data={products}
+              loading={loading}
+              emptyState={
+                <EmptyState
+                  title="No products found"
+                  description="Get started by creating your first product."
+                  actionLabel="Create Product"
+                  onAction={() => router.push('/products/new')}
+                />
+              }
+            />
+          </CardContent>
+        </Card>
+
+        {/* Delete Confirmation Dialog */}
+        <ConfirmDialog
+          isOpen={deleteDialog.isOpen}
+          onClose={() => setDeleteDialog({ isOpen: false, productId: '', productName: '' })}
+          onConfirm={handleDeleteConfirm}
+          title="Delete Product"
+          description={`Are you sure you want to delete "${deleteDialog.productName}"? This action cannot be undone.`}
+          confirmText="Delete"
+          cancelText="Cancel"
+          variant="destructive"
+          loading={deleteLoading}
+        />
+      </div>
+    </ProtectedRoute>
   );
 }
