@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 
 import { ProductForm } from '@/components/forms/ProductForm';
 import { ErrorState } from '@/components/common/ErrorState';
+import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { productsApi } from '@/lib/api';
@@ -82,55 +83,63 @@ export default function EditProductPage({ params }: EditProductPageProps) {
 
   if (loading) {
     return (
-      <div className="container mx-auto py-8">
-        <Card className="max-w-2xl mx-auto">
-          <CardContent className="space-y-6 p-6">
-            <Skeleton className="h-8 w-48" />
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <Skeleton className="h-4 w-32" />
-                <Skeleton className="h-10 w-full" />
+      <ProtectedRoute>
+        <div className="container mx-auto py-8">
+          <Card className="max-w-2xl mx-auto">
+            <CardContent className="space-y-6 p-6">
+              <Skeleton className="h-8 w-48" />
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Skeleton className="h-4 w-32" />
+                  <Skeleton className="h-10 w-full" />
+                </div>
+                <div className="space-y-2">
+                  <Skeleton className="h-4 w-32" />
+                  <Skeleton className="h-10 w-full" />
+                </div>
+                <div className="space-y-2">
+                  <Skeleton className="h-4 w-32" />
+                  <Skeleton className="h-10 w-full" />
+                </div>
               </div>
-              <div className="space-y-2">
-                <Skeleton className="h-4 w-32" />
-                <Skeleton className="h-10 w-full" />
-              </div>
-              <div className="space-y-2">
-                <Skeleton className="h-4 w-32" />
-                <Skeleton className="h-10 w-full" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+            </CardContent>
+          </Card>
+        </div>
+      </ProtectedRoute>
     );
   }
 
   if (error) {
     return (
-      <div className="container mx-auto py-8">
-        <ErrorState message={error} onRetry={() => window.location.reload()} />
-      </div>
+      <ProtectedRoute>
+        <div className="container mx-auto py-8">
+          <ErrorState message={error} onRetry={() => window.location.reload()} />
+        </div>
+      </ProtectedRoute>
     );
   }
 
   if (!product) {
     return (
-      <div className="container mx-auto py-8">
-        <ErrorState message="Product not found" />
-      </div>
+      <ProtectedRoute>
+        <div className="container mx-auto py-8">
+          <ErrorState message="Product not found" />
+        </div>
+      </ProtectedRoute>
     );
   }
 
   return (
-    <div className="container mx-auto py-8">
-      <ProductForm
-        mode="edit"
-        initialData={product}
-        onSubmit={handleSubmit}
-        onCancel={handleCancel}
-        loading={submitLoading}
-      />
-    </div>
+    <ProtectedRoute>
+      <div className="container mx-auto py-8">
+        <ProductForm
+          mode="edit"
+          initialData={product}
+          onSubmit={handleSubmit}
+          onCancel={handleCancel}
+          loading={submitLoading}
+        />
+      </div>
+    </ProtectedRoute>
   );
 }

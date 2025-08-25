@@ -22,10 +22,12 @@ export const api: AxiosInstance = axios.create({
 // Request interceptor - Add auth token
 api.interceptors.request.use(
   config => {
-    // TODO(auth): Lấy token từ cookies hoặc session storage
-    const token = '';
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+    // Get token from localStorage
+    if (typeof window !== 'undefined') {
+      const token = localStorage.getItem('auth_token');
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
     }
     return config;
   },
